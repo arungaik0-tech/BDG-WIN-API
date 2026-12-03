@@ -189,7 +189,59 @@ app.delete("/api/results/:period", async (req, res) => {
     });
   }
 });
+// Dashboard API
+app.get("/api/dashboard", async (req, res) => {
+  try {
+    const totalResults = await Result.countDocuments();
 
+    const latestResult = await Result.findOne()
+      .sort({ createdAt: -1 });
+
+    const last10Results = await Result.find()
+      .sort({ createdAt: -1 })
+      .limit(10);
+
+    const bigCount = await Result.countDocuments({
+      size: "Big"
+    });
+
+    const smallCount = await Result.countDocuments({
+      size: "Small"
+    });
+
+    const bigPercentage = totalResults > 0
+      ? Number(((bigCount / totalResults) * 100).toFixed(2))
+      : 0;
+
+    const smallPercentage = totalResults > 0
+      ? Number(((smallCount / totalResults) * 100).toFixed(2))
+      : 0;
+
+    const trend = last10Results.length > 0
+      ? last10Results[0].size
+      : "No Data";
+
+    res.json({
+      success: true,
+      dashboard: {
+        totalResults,
+        latestResult,
+        last10Results,
+        bigCount,
+        smallCount,
+        bigPercentage,
+        smallPercentage,
+        currentTrend: trend
+      }
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
 // Health Check
 app.get("/api/health", (req, res) => {
   res.json({
