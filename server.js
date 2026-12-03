@@ -113,10 +113,7 @@ app.get("/api/results/:period", async (req, res) => {
   }
 });
 
-// Health Check
-app.get("/api/health", (req, res) => {
-  res.json({
-    // Delete Result API
+// Delete Result API
 app.delete("/api/results/:period", async (req, res) => {
   try {
     const result = await Result.findOneAndDelete({
@@ -142,6 +139,11 @@ app.delete("/api/results/:period", async (req, res) => {
       message: error.message
     });
   }
+});
+
+// Health Check
+app.get("/api/health", (req, res) => {
+  res.json({
     success: true,
     status: "online",
     database: mongoose.connection.readyState === 1
@@ -149,7 +151,9 @@ app.delete("/api/results/:period", async (req, res) => {
       : "disconnected",
     server: "BDG-WIN-API"
   });
+});
 
+// Start Server
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
