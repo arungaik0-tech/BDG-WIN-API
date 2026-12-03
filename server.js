@@ -27,6 +27,8 @@ app.get("/", (req, res) => {
 // Add Result API
 app.post("/api/results", async (req, res) => {
   try {
+    console.log("REQUEST BODY:", req.body);
+console.log("CONTENT TYPE:", req.headers["content-type"]);
    const { period, number } = req.body || {};
 
     if (!period || number === undefined || number === null) {
