@@ -68,7 +68,24 @@ console.log("CONTENT TYPE:", req.headers["content-type"]);
     });
   }
 });
+// Get All Results API
+app.get("/api/results", async (req, res) => {
+  try {
+    const results = await Result.find().sort({ createdAt: -1 });
 
+    res.json({
+      success: true,
+      count: results.length,
+      data: results
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
 // Health Check
 app.get("/api/health", (req, res) => {
   res.json({
