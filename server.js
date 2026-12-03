@@ -27,7 +27,7 @@ app.get("/", (req, res) => {
 // Add Result API
 app.post("/api/results", async (req, res) => {
   try {
-    const { period, number } = req.body;
+   const { period, number } = req.body || {};
 
     if (!period || number === undefined || number === null) {
       return res.status(400).json({
