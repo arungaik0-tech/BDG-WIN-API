@@ -116,6 +116,33 @@ app.get("/api/results/:period", async (req, res) => {
 // Health Check
 app.get("/api/health", (req, res) => {
   res.json({
+    // Delete Result API
+app.delete("/api/results/:period", async (req, res) => {
+  try {
+    const result = await Result.findOneAndDelete({
+      period: req.params.period
+    });
+
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        message: "Result not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Result deleted successfully",
+      data: result
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
     success: true,
     status: "online",
     database: mongoose.connection.readyState === 1
