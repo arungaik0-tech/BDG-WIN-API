@@ -111,8 +111,57 @@ app.get("/api/results/:period", async (req, res) => {
       message: error.message
     });
   }
-});
+ }); 
+// Update Result API
+app.put("/api/results/:period", async (req, res) => {
+  try {
+    const { number } = req.body || {};
 
+    if (number === undefined || number === null) {
+      return res.status(400).json({
+        success: false,
+        message: "Number is required"
+      });
+    }
+
+    const num = Number(number);
+
+    if (!Number.isInteger(num) || num < 0 || num > 9) {
+      return res.status(400).json({
+        success: false,
+        message: "Number must be between 0 and 9"
+      });
+    }
+
+    const result = await Result.findOneAndUpdate(
+      { period: req.params.period },
+      {
+        number: num,
+        size: num >= 5 ? "Big" : "Small"
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        message: "Result not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Result updated successfully",
+      data: result
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
 // Delete Result API
 app.delete("/api/results/:period", async (req, res) => {
   try {
