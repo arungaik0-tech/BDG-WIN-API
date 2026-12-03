@@ -85,6 +85,8 @@ app.get("/api/results", async (req, res) => {
       message: error.message
     });
   }
+});
+
 // Get Single Result API
 app.get("/api/results/:period", async (req, res) => {
   try {
@@ -109,9 +111,7 @@ app.get("/api/results/:period", async (req, res) => {
       success: false,
       message: error.message
     });
-  }
-});
-// Health Check
+  // Health Check
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
@@ -128,5 +128,4 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`API Server running on port ${PORT}`);
 });
-
 
