@@ -142,7 +142,6 @@ app.delete("/api/results/:period", async (req, res) => {
       message: error.message
     });
   }
-});
     success: true,
     status: "online",
     database: mongoose.connection.readyState === 1
@@ -150,7 +149,6 @@ app.delete("/api/results/:period", async (req, res) => {
       : "disconnected",
     server: "BDG-WIN-API"
   });
-});
 
 const PORT = process.env.PORT || 3000;
 
