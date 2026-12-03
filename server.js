@@ -4,6 +4,7 @@ const cors = require("cors");
 require("dotenv").config();
 const mongoose = require("mongoose");
 const Result = require("./models/Result");
+
 const app = express();
 
 app.use(cors());
@@ -11,12 +12,8 @@ app.use(express.json());
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log("MongoDB Connected Successfully");
-  })
-  .catch((error) => {
-    console.error("MongoDB Connection Error:", error.message);
-  });
+  .then(() => console.log("MongoDB Connected Successfully"))
+  .catch((error) => console.error("MongoDB Error:", error.message));
 
 // Home API
 app.get("/", (req, res) => {
@@ -27,7 +24,50 @@ app.get("/", (req, res) => {
   });
 });
 
-// Health Check API
+// Add Result API
+app.post("/api/results", async (req, res) => {
+  try {
+    const { period, number } = req.body;
+
+    if (!period || number === undefined || number === null) {
+      return res.status(400).json({
+        success: false,
+        message: "Period and number are required"
+      });
+    }
+
+    const num = Number(number);
+
+    if (!Number.isInteger(num) || num < 0 || num > 9) {
+      return res.status(400).json({
+        success: false,
+        message: "Number must be between 0 and 9"
+      });
+    }
+
+    const result = await Result.create({
+      period: String(period).trim(),
+      number: num,
+      size: num >= 5 ? "Big" : "Small"
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Result saved successfully",
+      data: result
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.code === 11000
+        ? "This period already exists"
+        : error.message
+    });
+  }
+});
+
+// Health Check
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
@@ -44,3 +84,5 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`API Server running on port ${PORT}`);
 });
+
+
