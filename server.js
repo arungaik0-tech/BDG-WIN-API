@@ -85,6 +85,31 @@ app.get("/api/results", async (req, res) => {
       message: error.message
     });
   }
+// Get Single Result API
+app.get("/api/results/:period", async (req, res) => {
+  try {
+    const result = await Result.findOne({
+      period: req.params.period
+    });
+
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        message: "Result not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      data: result
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
 });
 // Health Check
 app.get("/api/health", (req, res) => {
