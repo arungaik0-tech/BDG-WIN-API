@@ -17,6 +17,40 @@ mongoose.connect(process.env.MONGODB_URI)
     console.error("MongoDB Connection Error:", error.message);
   });
 
+app.post("/api/results", async (req, res) => {
+  try {
+    const { period, number } = req.body;
+
+    if (!period || number === undefined || number < 0 || number > 9 || !Number.isInteger(Number(number))) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid period and number (0-9) required"
+      });
+    }
+
+    const size = Number(number) >= 5 ? "Big" : "Small";
+
+    const result = await Result.create({
+      period: String(period),
+      number: Number(number),
+      size
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Result saved successfully",
+      data: result
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.code === 11000
+        ? "This period already exists"
+        : error.message
+    });
+  }
+});
+
 app.get("/", (req, res) => {
   res.json({
     success: true,
